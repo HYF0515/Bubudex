@@ -431,7 +431,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 <script>
 (() => {
 "use strict";
-const APP_VERSION = '79';
+const APP_VERSION = '80';
 /* ---------- utilità ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -622,7 +622,6 @@ function rateForm(cur) {
   const r = S.settings.rates?.[cur];
   openForm({
     title: 'Cambio ' + cur,
-    intro: `<p class="muted" style="margin:0;font-size:.88rem">Serve per convertire in euro i saldi dei conti in ${esc(cur)}. ${FX_ONLINE ? 'Se lo lasci vuoto uso il cambio BCE scaricato automaticamente.' : 'Nella versione Claude i cambi non si scaricano da soli: inseriscilo tu.'}</p>`,
     fields: [[{ id: 'rate', label: `1 ${cur} = ? €`, num: true, value: r?.rate ? +(+r.rate).toFixed(6) : '' }, { id: 'date', label: 'Aggiornato al', type: 'date', value: r?.date || todayISO() }]],
     validate: v => v.rate && !(parseNum(v.rate) > 0) ? 'Inserisci un cambio maggiore di zero.' : '',
     async onSubmit(v) { const rates = { ...(S.settings.rates || {}) }; if (v.rate) rates[cur] = { rate: parseNum(v.rate), date: v.date || todayISO() }; else delete rates[cur]; const ok = await saveSettings({ rates }); ok && toast('Cambio salvato'); return ok; }
@@ -1134,7 +1133,6 @@ function propForm(pr) {
   const linked = !isNew && S.transactions.some(t => t.propertyId === pr.id);
   openForm({
     title: isNew ? 'Nuova proprietà' : 'Dati di ' + pr.name, wide: true,
-    intro: `<p class="muted" style="margin:0;font-size:.88rem">Compila quello che sai: puoi aggiornare questi dati in qualsiasi momento. Se l'immobile non ha un mutuo, lascia vuota quella parte.</p>`,
     fields: [
       { id: 'kind', type: 'seg', label: 'Tipo', value: pr.kind || 'owned', options: [{ v: 'owned', l: 'Di proprietà' }, { v: 'rent', l: 'In affitto' }] },
       [{ id: 'name', label: 'Nome', value: pr.name || '', placeholder: 'Es. Casa in città, Casa al mare', required: true }, { id: 'address', label: 'Indirizzo (facoltativo)', value: pr.address || '' }],
@@ -1644,7 +1642,7 @@ function fieldHTML(f) {
   else if (f.type === 'checkbox') return `<label class="check" data-f="${f.id}"><input type="checkbox" id="${id}" name="${f.id}" ${v ? 'checked' : ''}> ${esc(f.label)}</label>`;
   else if (f.type === 'color') inner = `<div style="display:flex;gap:6px;flex-wrap:wrap">${(f.palette || PALETTE).map(c => `<label style="cursor:pointer"><input type="radio" name="${f.id}" value="${c}" ${c === v ? 'checked' : ''} style="position:absolute;opacity:0" ${c === (f.palette || PALETTE)[0] ? `id="${id}"` : ''}><span class="dot" style="width:24px;height:24px;background:${c};outline:${c === v ? '2px solid var(--fg)' : 'none'};outline-offset:2px" data-swatch></span></label>`).join('')}</div>`;
   else inner = `<input class="input${f.num ? ' num' : ''}" id="${id}" name="${f.id}" type="${f.type || 'text'}" ${f.num ? 'inputmode="decimal"' : ''} ${f.list ? `list="${f.list}" autocomplete="off"` : ''} value="${esc(f.num && v !== '' ? String(v).replace('.', ',') : v)}" ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} ${f.required ? 'required' : ''} autocomplete="off">`;
-  return `<div class="field" data-f="${f.id}">${lab}${inner}${f.hint ? `<small class="muted">${esc(f.hint)}</small>` : ''}</div>`;
+  return `<div class="field" data-f="${f.id}">${lab}${inner}</div>`;
 }
 function openForm(o) {
   formState = o;
@@ -1735,7 +1733,6 @@ function txForm(t, preset) {
       if (ac && ev && ev.target && ev.target.name === 'kind') {
         const fund = S.accounts.find(a => a.reserve && !a.archived && a.id !== v.accountId); if (fund) form.elements.toAccountId.value = fund.id;
         setTimeout(() => { const cs2 = form.elements.categoryId, tx = guessCat(/tasse|impost|tribut/i); if (tx && [...cs2.options].some(o => o.value === tx)) cs2.value = tx; }, 0);
-        if (!form.querySelector('[data-f="kind"] small')) form.querySelector('[data-f="kind"]').appendChild(Object.assign(document.createElement('small'), { className: 'muted', textContent: 'Sposta i soldi in un fondo (es. per le tasse) e li conta come spesa di questo mese.' }));
       }
       const kh = form.querySelector('[data-f="kind"] small'); if (kh) kh.hidden = !ac;
       const sel = form.elements.categoryId, keep = sel.value || t.categoryId;
@@ -1786,10 +1783,10 @@ function accForm(a) {
       { id: 'openingDate', label: 'Saldo alla data (facoltativa)', type: 'date', value: a.openingDate || '', hint: 'Il saldo che hai scritto è quello a fine giornata di questa data: i movimenti fino a quel giorno sono già compresi, contano solo quelli successivi. Lascia vuoto se è il saldo prima di tutti i movimenti registrati.' },
       { id: 'currency', label: 'Valuta del conto', type: 'select', value: a.currency || BASE, options: curOptions() },
       { id: 'payFrom', label: 'Conto di addebito della carta', type: 'select', value: a.payFrom || '', options: [{ v: '', l: '— scegli —' }, ...activeAccounts().filter(x => x.type !== 'credito' && x.id !== a.id).map(x => ({ v: x.id, l: x.name }))], hint: 'Il conto corrente su cui la banca addebita l\'estratto conto della carta' },
-      { id: 'reserve', label: 'Fondo di accantonamento: le spese pagate da questo conto sono già state contate quando hai accantonato, quindi non contano di nuovo come uscite', type: 'checkbox', value: !!a.reserve },
-      { id: 'bankDomain', label: 'Sito della banca, per il logo (facoltativo)', value: a.bankDomain || '', placeholder: 'Es. hellobank.fr', hint: 'Lo riconosco da solo per le banche più comuni; scrivilo se il logo non compare (es. per un Livret A, il sito della banca che lo gestisce)' },
+      { id: 'reserve', label: 'Fondo di accantonamento', type: 'checkbox', value: !!a.reserve },
+      { id: 'bankDomain', label: 'Sito della banca (per il logo)', value: a.bankDomain || '', placeholder: 'Es. hellobank.fr', hint: 'Lo riconosco da solo per le banche più comuni; scrivilo se il logo non compare (es. per un Livret A, il sito della banca che lo gestisce)' },
       { id: 'color', label: 'Colore', type: 'color', value: a.color, palette: MACARON },
-      ...(isNew ? [] : [{ id: 'archived', label: 'Archiviato (nascosto dagli elenchi, il saldo resta nel patrimonio)', type: 'checkbox', value: !!a.archived }])
+      ...(isNew ? [] : [{ id: 'archived', label: 'Archiviato', type: 'checkbox', value: !!a.archived }])
     ],
     onChange(v, form) { showField(form, 'payFrom', v.type === 'credito'); showField(form, 'reserve', v.type !== 'credito'); },
     validate: v => !v.name.trim() ? 'Dai un nome al conto.' : isNaN(parseNum(v.openingBalance || '0')) ? 'Il saldo iniziale non è un numero valido.' : '',
@@ -1869,7 +1866,6 @@ function holdForm(h) {
       [{ id: 'pacAmount', label: 'Importo mensile (€)', num: true, value: h.pac?.amount ?? '', placeholder: 'Es. 250', hint: 'Lascia vuoto se non hai un PAC su questo titolo' }, { id: 'pacNext', label: 'Prossimo acquisto', type: 'date', value: h.pac?.nextDate || '' }],
       { id: 'pacActive', label: 'PAC attivo', type: 'checkbox', value: h.pac ? h.pac.active !== false : true }
     ],
-    intro: `<p class="muted" style="margin:0;font-size:.85rem">Quantità e prezzo medio si aggiornano da soli ogni volta che registri un acquisto del PAC.</p>`,
     validate(v) { if (!v.name.trim()) return 'Dai un nome al titolo.'; if (isNaN(parseNum(v.quantity))) return 'Inserisci la quantità.'; if (isNaN(parseNum(v.price))) return 'Inserisci il prezzo attuale.';
       if (v.pacAmount && !(parseNum(v.pacAmount) > 0)) return 'L\'importo del PAC non è valido.';
       if (parseNum(v.pacAmount) > 0 && !v.pacNext) return 'Indica la data del prossimo acquisto del PAC.';
@@ -1901,7 +1897,6 @@ function pacBuyForm(h, tx) {
   const name = h?.name || tx?.note || 'Investimento';
   openForm({
     title: isNew ? 'Acquisto PAC · ' + name : 'Acquisto · ' + name,
-    intro: `<p class="muted" style="margin:0;font-size:.85rem">L'importo esce dal conto titoli. Non conta tra le uscite né nel budget: le quote vengono aggiunte a ${esc(name)} e il prezzo medio si aggiorna da solo.</p>`,
     fields: [
       [{ id: 'date', label: 'Data', type: 'date', value: tx?.date || h?.pac?.nextDate || todayISO(), required: true }, { id: 'amount', label: 'Importo investito (€)', num: true, value: tx?.amount ?? h?.pac?.amount ?? '', required: true }],
       [{ id: 'price', label: 'Prezzo per quota (€)', num: true, value: tx?.price ?? h?.price ?? '', required: true, hint: 'Il prezzo a cui è stato eseguito l\'acquisto' }, { id: 'fee', label: 'Commissioni (€)', num: true, value: tx?.fee ?? '', placeholder: '0' }],
@@ -2463,7 +2458,6 @@ async function setPassword() {
   const hasPwd = u.providerData.some(p => p.providerId === 'password');
   openForm({
     title: hasPwd ? 'Cambia la password' : 'Password per il telefono',
-    intro: `<p class="muted" style="margin:0;font-size:.88rem">Sul telefono (soprattutto iPhone) l'accesso con Google può essere bloccato. Imposta una password per questo stesso account: sul telefono scegli <b>"Accedi con email e password"</b> con <b>${esc(u.email || '')}</b> e ritrovi tutti i tuoi dati.</p>`,
     fields: [{ id: 'p1', label: 'Nuova password (almeno 8 caratteri)', type: 'password' }, { id: 'p2', label: 'Ripeti la password', type: 'password' }],
     validate: v => v.p1.length < 8 ? 'Usa almeno 8 caratteri.' : v.p1 !== v.p2 ? 'Le due password non coincidono.' : '',
     async onSubmit(v) {
