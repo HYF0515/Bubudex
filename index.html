@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bubudex</title>
 <script>try{var t=localStorage.getItem('bubudex.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<meta name="theme-color" content="#F7F5F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17161A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F1EEF6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15121B" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -28,7 +28,7 @@
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-640x1136.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: sidebar a sinistra su desktop, barra di navigazione in basso su telefono; contenuto a griglia di pannelli sobri. */
 :root{
@@ -470,6 +470,67 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion: no-preference){ .bar i{transition:width .4s ease} }
+
+/* ================= Stile Glicine ================= */
+:root{
+  --bg:#F1EEF6; --surface:#FFFFFF; --surface-2:#F4F0F9; --line:#E4DEEE; --fg:#2C2638; --muted:#7A7088;
+  --accent:#5D4E7A; --accent-soft:#ECE6F5; --on-accent:#FFFFFF;
+  --pos:#4D7A5C; --neg:#A0526A; --warn:#9A7A34; --pos-soft:#E9F2EC; --neg-soft:#F7E9EE; --warn-soft:#F8F2E2;
+  --f-display:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bar:#8F7BB8; --bar-ok:#B7A6D6; --bar-near:#D4AE5A; --bar-over:#C98A9E;
+  --chart-in:#A9C9B2; --chart-out:#B7A6D6; --chart-over:#E2A9BA;
+  --r:18px; --shadow:0 4px 14px rgba(93,78,122,.08);
+  --hero:linear-gradient(160deg,#B7A6D6 0%,#8F7BB8 100%); --hero-fg:#FFFFFF; --hero-tile:rgba(255,255,255,.2); --hero-muted:rgba(255,255,255,.85);
+  --tag-in:rgba(255,255,255,.26);--tag-in-fg:#FFFFFF;--tag-out:rgba(255,255,255,.26);--tag-out-fg:#FFFFFF;--tag-sav:rgba(255,255,255,.26);--tag-sav-fg:#FFFFFF;
+  --hero-pos:#E3F7E8; --hero-neg:#FFE3EA; --glow:rgba(93,78,122,.15);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15121B; --surface:#1F1B27; --surface-2:#29243333; --line:#3A3346; --fg:#F2EDF9; --muted:#BCB2CB;
+  --surface-2:#292333;
+  --accent:#C9B8EC; --accent-soft:#2E2740; --on-accent:#15121B;
+  --pos:#9FD0AE; --neg:#EBA3B7; --pos-soft:#1E2B22; --neg-soft:#35212A;
+  --bar:#A994D6; --bar-ok:#7E6BA6; --bar-near:#D7B467; --bar-over:#D58FA4;
+  --chart-in:#8FBF9F; --chart-out:#A994D6; --chart-over:#D58FA4;
+  --shadow:0 4px 14px rgba(0,0,0,.35);
+  --hero:linear-gradient(160deg,#4E3F6E 0%,#352A4D 100%); --hero-muted:rgba(242,237,249,.75); --glow:rgba(0,0,0,.4); --hero-fg:#F7F3FC; --tag-in:rgba(255,255,255,.14);--tag-in-fg:#F7F3FC;--tag-out:rgba(255,255,255,.14);--tag-out-fg:#F7F3FC;--tag-sav:rgba(255,255,255,.14);--tag-sav-fg:#F7F3FC; --hero-tile:rgba(255,255,255,.08); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#15121B; --surface:#1F1B27; --surface-2:#292333; --line:#3A3346; --fg:#F2EDF9; --muted:#BCB2CB;
+  --accent:#C9B8EC; --accent-soft:#2E2740; --on-accent:#15121B;
+  --pos:#9FD0AE; --neg:#EBA3B7; --pos-soft:#1E2B22; --neg-soft:#35212A;
+  --bar:#A994D6; --bar-ok:#7E6BA6; --bar-near:#D7B467; --bar-over:#D58FA4;
+  --chart-in:#8FBF9F; --chart-out:#A994D6; --chart-over:#D58FA4;
+  --shadow:0 4px 14px rgba(0,0,0,.35);
+  --hero:linear-gradient(160deg,#4E3F6E 0%,#352A4D 100%); --hero-muted:rgba(242,237,249,.75); --glow:rgba(0,0,0,.4); --hero-fg:#F7F3FC; --tag-in:rgba(255,255,255,.14);--tag-in-fg:#F7F3FC;--tag-out:rgba(255,255,255,.14);--tag-out-fg:#F7F3FC;--tag-sav:rgba(255,255,255,.14);--tag-sav-fg:#F7F3FC; --hero-tile:rgba(255,255,255,.08); color-scheme:dark }
+body{font-family:var(--f-body)}
+h1,h2,h3{letter-spacing:-.015em}
+h1{font-weight:800} h2{font-weight:700}
+.panel{border:0;box-shadow:var(--shadow)}
+section.panel.foldable>.panel-h h2{font-weight:800}
+.hero{border-radius:22px;box-shadow:0 10px 26px var(--glow)}
+.hero .v.pos{color:var(--hero-pos)} .hero .v.neg,.hero .hero-nw.neg{color:var(--hero-neg)}
+.hero .bh-s{color:var(--hero-muted)} .hero .bh-s b{color:#FFFFFF}
+.hero .bh-bar{background:rgba(255,255,255,.25)}
+.hero .bar i{box-shadow:none}
+.hero .tag{font-weight:700}
+.kpis{border:0;box-shadow:var(--shadow);border-radius:var(--r)}
+.btn{border-radius:10px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.input,select.input,textarea.input{border-radius:12px}
+.seg{border-radius:12px}.seg button{border-radius:10px}
+.pill{border-radius:99px}
+.tx-ic{border-radius:12px}
+.bar{border-radius:99px}.bar i{border-radius:99px}
+.acc{border:0;box-shadow:var(--shadow);border-radius:var(--r)}
+.month-nav{border:0;box-shadow:var(--shadow);border-radius:12px}
+.sheet{border-radius:24px}
+tr.grp td{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:760px){
+  .side{background:var(--surface)!important;border:0!important;box-shadow:0 8px 24px var(--glow)}
+  .nav a[aria-current="page"]{color:#FFFFFF!important}
+  .nav-ind{background:linear-gradient(160deg,#B7A6D6,#8F7BB8)!important}
+  .fab{border-radius:50%!important;background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:0 8px 20px var(--glow)}
+}
 </style>
 
 <div class="app">
@@ -785,7 +846,7 @@ function applyTheme() {
   const t = curTheme(), r = document.documentElement;
   if (t === 'auto') delete r.dataset.theme; else r.dataset.theme = t;
   const bg = getComputedStyle(r).getPropertyValue('--bg').trim();
-  $$('meta[name="theme-color"]').forEach(m => { m.content = t === 'auto' ? (m.media.includes('dark') ? '#0F0E12' : '#F7F5F2') : bg; });
+  $$('meta[name="theme-color"]').forEach(m => { m.content = t === 'auto' ? (m.media.includes('dark') ? '#15121B' : '#F1EEF6') : bg; });
 }
 const strip = o => { const { id, ...rest } = o; return rest; };
 async function saveSettings(patch) { return put('settings', 'main', { ...S.settings, ...patch }); }
