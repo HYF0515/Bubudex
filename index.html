@@ -431,7 +431,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 <script>
 (() => {
 "use strict";
-const APP_VERSION = '80';
+const APP_VERSION = '81';
 /* ---------- utilità ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1080,6 +1080,9 @@ VIEWS.proprieta = () => {
   const mort = outs.filter(t => mcat && t.categoryId === mcat).reduce((s, t) => s + myAmt(t), 0);
   const byCat = {}; outs.filter(t => !(mcat && t.categoryId === mcat)).forEach(t => byCat[t.categoryId] = (byCat[t.categoryId] || 0) + myAmt(t));
   const exp = sumObj(byCat), tot = exp + mort, inc = ins.reduce((s, t) => s + +t.amount, 0);
+  // quadro della casa: tutto quello che costa, anche se pagato o anticipato da altri, mutuo/affitto compreso
+  const houseByCat = {}; outsAll.forEach(t => houseByCat[t.categoryId] = (houseByCat[t.categoryId] || 0) + (+t.amount || 0));
+  const houseTot = sumObj(houseByCat), houseMort = mcat ? (houseByCat[mcat] || 0) : 0, houseExp = houseTot - houseMort;
   const cy = todayISO().slice(0, 4), months = year < cy ? 12 : year > cy ? 0 : +todayISO().slice(5, 7);
   const allMortPaid = mcat ? all.filter(t => t.kind === 'spesa' && t.categoryId === mcat).reduce((s, t) => s + +t.amount, 0) : 0;
   const value = +pr.currentValue || 0;
@@ -1087,11 +1090,11 @@ VIEWS.proprieta = () => {
   const paidCap = ms ? ms.principal - ms.res : 0;
   const bar = ms ? `<div class="hero-bar"><div class="bar" style="height:8px"><i style="width:${Math.min(100, ms.pctRepaid * 100).toFixed(1)}%;background:var(--pos)"></i></div><div class="hero-bar-l"><span>Pagato ${money0(paidCap)}</span><span>Mutuo ${money0(ms.principal)}</span></div></div>` : '';
   const summary = isRent
-    ? heroCard('Totale ' + year, money0(tot), [['Affitto ' + year, 'out', money0(mort), mort ? 'neg' : ''], ['Spese ' + year, 'out', money0(exp), exp ? 'neg' : ''], ['Al mese', 'neu', (() => { const n = new Set(outs.map(t => ymOf(t.date))).size; return n ? money0(tot / n) : '—'; })()]],
+    ? heroCard('Totale ' + year, money0(houseTot), [['Affitto ' + year, 'out', money0(houseMort), houseMort ? 'neg' : ''], ['Spese ' + year, 'out', money0(houseExp), houseExp ? 'neg' : ''], ['Al mese', 'neu', (() => { const n = new Set(outsAll.map(t => ymOf(t.date))).size; return n ? money0(houseTot / n) : '—'; })()]],
         rent.amount || rent.end ? `<div class="hero-bar-l"><span>${rent.amount ? 'Canone ' + money0(+rent.amount) + '/mese' : ''}</span><span>${rent.end ? 'Scadenza ' + dShort(rent.end) : ''}</span></div>` : '')
     : ms
-    ? heroCard('Rimane da pagare', money0(ms.res), [['Pagato', 'in', money0(paidCap), 'pos'], ['Spese ' + year, 'out', money0(exp), exp ? 'neg' : ''], ['Totale ' + year, 'neu', money0(tot)]], bar)
-    : heroCard('Totale ' + year, money0(tot), [['Spese ' + year, 'out', money0(exp), 'neg'], ['Pagate da altri', 'neu', money0(othersTot)], ['Entrate', 'in', money0(inc), 'pos']], '', tot ? 'neg' : '');
+    ? heroCard('Rimane da pagare', money0(ms.res), [['Pagato', 'in', money0(paidCap), 'pos'], ['Spese ' + year, 'out', money0(houseExp), houseExp ? 'neg' : ''], ['Totale ' + year, 'neu', money0(houseTot)]], bar)
+    : heroCard('Totale ' + year, money0(houseTot), [['Spese ' + year, 'out', money0(houseExp), 'neg'], ['Pagate da altri', 'neu', money0(othersTot)], ['Entrate', 'in', money0(inc), 'pos']], '', houseTot ? 'neg' : '');
   const actions = `<div class="prop-actions"><button class="btn small" data-act="edit-prop" data-id="${esc(pr.id)}">Modifica dati</button>${ms ? `<button class="btn small" data-act="prop-pay">+ Rata mutuo</button>` : ''}${isRent ? `<button class="btn small" data-act="prop-rent">+ Affitto</button>` : ''}<button class="btn small primary" data-act="prop-exp">+ Spesa</button></div>`;
   // titolo della sezione in alto come nelle altre pagine, poi le proprietà e i pulsanti su una sola riga
   const head = `<div class="head with-nav"><div><div class="eyebrow">Proprietà</div><h1>${esc(pr.name)}</h1></div><div class="head-actions">${eyeBtn()}${yearNav}</div></div>${tabs}${pr.address || isRent ? `<p class="muted prop-addr">${[isRent ? 'In affitto' : '', pr.address].filter(Boolean).map(esc).join(' · ')}</p>` : ''}`;
@@ -1116,8 +1119,8 @@ VIEWS.proprieta = () => {
     <div class="kpi"><span class="eyebrow">Prezzo d'acquisto</span><span class="v num">${+pr.purchasePrice ? money0(+pr.purchasePrice) : '—'}</span><span class="s">${pr.purchaseDate ? dShort(pr.purchaseDate) : '&nbsp;'}</span></div>
     <div class="kpi"><span class="eyebrow">Quota di tua proprietà</span><span class="v num ${value && ms && value - ms.res < 0 ? 'neg' : 'pos'}">${value ? money0(value - (ms ? ms.res : 0)) : '—'}</span><span class="s">Valore meno debito residuo</span></div>
     <div class="kpi"><span class="eyebrow">Variazione di valore</span><span class="v num ${value - +pr.purchasePrice >= 0 ? 'pos' : 'neg'}">${value && +pr.purchasePrice ? (value >= +pr.purchasePrice ? '+' : '−') + money0(Math.abs(value - +pr.purchasePrice)) : '—'}</span><span class="s">Stima rispetto all'acquisto</span></div></div></section>` : '';
-  const spese = `<section class="panel"><div class="panel-h"><h2>Spese nel ${year}</h2><span class="muted num">${money(exp)}</span></div>
-    ${Object.keys(byCat).length ? Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([cid, v]) => { const c = cat(cid); return `<div class="catrow"><div class="catname"><i class="dot" style="background:${esc(c?.color || '#999')}"></i><span>${esc(c?.name || 'Senza categoria')}</span></div><div class="num">${money(v)} <span class="muted">· ${pct(v / exp)}</span></div><div class="bar"><i style="width:${(v / exp * 100).toFixed(1)}%;background:${esc(c?.color || 'var(--accent)')}"></i></div></div>`; }).join('') : `<p class="muted" style="margin:0">Nessuna spesa per ${esc(pr.name)} nel ${year}. Quando registri un movimento, scegli “${esc(pr.name)}” nel campo Proprietà.</p>`}
+  const spese = `<section class="panel"><div class="panel-h"><h2>Spese nel ${year}</h2><span class="muted num">${money(houseTot)}</span></div>
+    ${Object.keys(houseByCat).length ? Object.entries(houseByCat).sort((a, b) => isOther(cat(a[0]) || {}) - isOther(cat(b[0]) || {}) || b[1] - a[1]).map(([cid, v]) => { const c = cat(cid); return `<div class="catrow"><div class="catname"><i class="dot" style="background:${esc(c?.color || '#999')}"></i><span>${esc(c?.name || 'Senza categoria')}</span></div><div class="num">${money(v)} <span class="muted">· ${pct(v / houseTot)}</span></div><div class="bar"><i style="width:${(v / houseTot * 100).toFixed(1)}%;background:${esc(c?.color || 'var(--accent)')}"></i></div></div>`; }).join('') : `<p class="muted" style="margin:0">Nessuna spesa per ${esc(pr.name)} nel ${year}. Quando registri un movimento, scegli “${esc(pr.name)}” nel campo Proprietà.</p>`}
   </section>
   <section class="panel"><div class="panel-h"><h2>Movimenti nel ${year}</h2><span class="pill num">${ptx.length}</span></div>${ptx.length ? txList(ptx.slice(0, 40)) + (ptx.length > 40 ? `<p class="muted" style="margin:10px 0 0">Mostrati gli ultimi 40. Gli altri sono in Movimenti, filtrando per proprietà.</p>` : '') : '<p class="muted" style="margin:0">Nessun movimento.</p>'}</section>`;
   const byPerson = {}; others.forEach(t => { const k = t.paidBy; (byPerson[k] = byPerson[k] || { tot: 0, cats: new Set() }).tot += +t.amount; if (cat(t.categoryId)) byPerson[k].cats.add(cat(t.categoryId).name); });
