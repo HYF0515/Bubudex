@@ -1255,7 +1255,6 @@ VIEWS.mensile = () => {
     ${bKv('Entrate', money0(st.inc), F ? 'Previste ' + money0(F) : '', 'pos')}
     ${bKv('Uscite', money0(st.exp), B ? 'Budget ' + money0(B) : '', 'neg')}
     ${stackTile('Dove vanno i soldi', st.byCat)}
-    ${bWide('Entrate', Object.keys(inc).length ? Object.entries(inc).sort((a, b) => b[1] - a[1]).map(([id, v]) => liRow(icBox(cat(id)?.color, catIconSvg(cat(id), 16)), esc(cat(id)?.name || 'Senza categoria'), '', `<span class="num pos">${money0(v)}</span>`)).join('') : `<small>Nessuna entrata in ${ml}.</small>`)}
   `)}`;
 };
 function incByCat(prefix) {
@@ -1306,7 +1305,6 @@ VIEWS.panoramica = () => {
     ${yb.bIds.length && yb.elapsed ? bRing(ratio, pctT(ratio), 'Budget a oggi', ratio > 1 ? 'var(--bar-over)' : 'var(--b-mid)') : bRing(0, '—', 'Nessun budget')}
     ${bKv(yb.isCur ? 'Fine anno' : 'Speso', yb.bIds.length ? money0(endV) : '—', yb.bIds.length ? 'Budget ' + money0(yb.yearB) : '', yb.bIds.length && endV > yb.yearB ? 'neg' : '')}
     ${bWide('Spese dell\'anno', tot ? `<div style="display:flex;gap:14px;align-items:center">${donut}<div class="leg" style="flex:1;grid-template-columns:minmax(0,1fr)">${top.slice(0, 5).map(([id, v]) => `<span><i style="background:${esc(cat(id)?.color || '#C9CDD6')}"></i><em>${esc(cat(id)?.name || 'Senza categoria')}</em><b class="num">${pctT(v / tot)}</b></span>`).join('')}</div></div>` : `<small>Nessuna spesa nel ${y}.</small>`)}
-    ${stackTile('Entrate dell\'anno', incByCat(y))}
     ${over.length ? bWide('Oltre il budget', over.map(x => liRow(icBox(x.c.color, catIconSvg(x.c, 16)), esc(x.c.name), '', `<span class="num neg">+${money0(x.d)}</span>`)).join('')) : ''}
   `)}`;
 };
@@ -1381,8 +1379,8 @@ VIEWS.proprieta = () => {
     : ms
     ? `${bBig('Rimane da pagare', money0(ms.res), ms.endYm ? 'Fine mutuo nel ' + ms.endYm.slice(0, 4) : '', ringSVG(ms.pctRepaid, 54, { color: '#FFFFFF', track: 'rgba(255,255,255,.3)', text: Math.round(ms.pctRepaid * 100) + '%' }))}
        ${bKv('Pagato', money0(paidCap), 'Rate ' + money0(ms.paid), 'pos')}${bKv('Rata', ms.pay ? money0(ms.pay) : '—', pr.mortgage.rate ? 'TAN ' + String(pr.mortgage.rate).replace('.', ',') + '%' : '')}
-       ${bKv('Spese ' + year, money0(houseExp), 'Senza il mutuo', houseExp ? 'neg' : '')}${bKv('Totale ' + year, money0(houseTot), nMonths ? money0(houseTot / nMonths) + ' al mese' : '')}${stackH}${valueT}`
-    : `${bBig('Totale ' + year, money0(houseTot), '')}${bKv('Spese ' + year, money0(houseExp), '', houseExp ? 'neg' : '')}${bKv('Pagate da altri', money0(othersTot), '')}${stackH}${valueT}`);
+       ${bKv('Spese ' + year, money0(houseExp), 'Senza il mutuo', houseExp ? 'neg' : '')}${bKv('Totale ' + year, money0(houseTot), nMonths ? money0(houseTot / nMonths) + ' al mese' : '')}${stackH}`
+    : `${bBig('Totale ' + year, money0(houseTot), '')}${bKv('Spese ' + year, money0(houseExp), '', houseExp ? 'neg' : '')}${bKv('Pagate da altri', money0(othersTot), '')}${stackH}`);
   const summary = isRent
     ? heroCard('Totale ' + year, money0(houseTot), [['Affitto ' + year, 'out', money0(houseMort), houseMort ? 'neg' : ''], ['Spese ' + year, 'out', money0(houseExp), houseExp ? 'neg' : ''], ['Al mese', 'neu', (() => { const n = new Set(outsAll.map(t => ymOf(t.date))).size; return n ? money0(houseTot / n) : '—'; })()]],
         rent.amount || rent.end ? `<div class="hero-bar-l"><span>${rent.amount ? 'Canone ' + money0(+rent.amount) + '/mese' : ''}</span><span>${rent.end ? 'Scadenza ' + dShort(rent.end) : ''}</span></div>` : '')
