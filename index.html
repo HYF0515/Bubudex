@@ -576,6 +576,48 @@ section.panel.foldable>.panel-h h2,.panel-h h2{font-weight:800;font-size:1rem}
   .fab{border-radius:50%!important;background:var(--b-deep)!important;color:var(--on-accent)!important;box-shadow:0 8px 20px var(--glow)}
   .bhead h1{font-size:1.7rem}
 }
+
+svg.spark .dot2{display:none}
+/* ================= Computer e iPad (il telefono resta com'è) ================= */
+@media (min-width:761px){
+  .wrap{max-width:1180px}
+  .bento{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense;gap:14px}
+  .bento .t{padding:16px 18px}
+  .bento .t.big{grid-column:span 2;grid-row:span 2;flex-direction:column;align-items:stretch;justify-content:space-between;padding:20px 22px;gap:12px}
+  .bento .t.big b{font-size:2.8rem}
+  .bento .t.big svg.spark{width:100%;height:110px;max-width:none;align-self:stretch}
+  .bento .t.big svg.spark polyline{stroke-width:3}
+  .bento .t.big svg.spark .dot{display:none}
+  .bento .t.big svg.spark .dot2{display:inline}
+  .bento .t.big svg.ringsvg{width:110px;height:110px;max-width:none;align-self:flex-end}
+  .bento .t.big.col{grid-row:auto;justify-content:flex-start}
+  .bento .t.kv b{font-size:1.65rem}
+  .bento .t.ring svg.ringsvg{width:64px;height:64px}
+  .bento .t.ring b{font-size:1.4rem}
+  .bento .t[data-w="half"],.bento.two .t.kv{grid-column:span 2}
+  .bento .t .lbl{font-size:.7rem}
+  .bento .t small{font-size:.8rem}
+  .leg{font-size:.85rem}
+  .bhead h1{font-size:2.5rem}
+  .bhead{margin-bottom:4px}
+  .srow,.chipsrow{max-width:760px}
+  /* barra laterale nello stesso stile delle tessere */
+  .side{background:var(--surface);border-right:0;box-shadow:0 0 30px var(--glow, rgba(0,0,0,.05))}
+  .nav a{border-radius:12px;font-weight:600;color:var(--muted)}
+  .nav a:hover{background:var(--b-pale);color:var(--b-deep)}
+  .nav a[aria-current="page"]{background:linear-gradient(160deg,var(--b-h1),var(--b-h2));color:#FFFFFF}
+  .brand b{font-weight:800;letter-spacing:-.02em}
+  .fab{display:none}
+}
+/* iPad in verticale e computer piccoli: barra laterale stretta */
+@media (min-width:761px) and (max-width:1100px){
+  .bento{gap:12px}
+  .bento .t{padding:14px 15px}
+  .bento .t.big b{font-size:2.3rem}
+  .bento .t.kv b{font-size:1.35rem}
+  .bhead h1{font-size:2.1rem}
+  .nav a[aria-current="page"]{background:linear-gradient(160deg,var(--b-h1),var(--b-h2))!important;color:#FFFFFF!important}
+}
 </style>
 
 <div class="app">
@@ -1169,20 +1211,22 @@ function sparkSVG(vals, w = 104, h = 40, months) {
   const v = vals.filter(x => Number.isFinite(x)); if (v.length < 2) return '';
   const lo = Math.min(...v), hi = Math.max(...v), rg = hi - lo || 1, n = vals.length;
   const X = i => 3 + i * (w - 6) / (n - 1), Y = x => h - 4 - (x - lo) / rg * (h - 8);
-  let g = `<polyline points="${vals.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ')}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(n - 1)}" cy="${Y(vals[n - 1])}" r="3" fill="#FFFFFF"/>`;
+  let g = `<polyline points="${vals.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ')}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle class="dot" cx="${X(n - 1)}" cy="${Y(vals[n - 1])}" r="3" fill="#FFFFFF"/><line class="dot2" x1="${X(n - 1)}" y1="${Y(vals[n - 1])}" x2="${X(n - 1)}" y2="${Y(vals[n - 1])}" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   if (months) g += months.map((m, i) => `<circle data-act="nw-point" data-m="${m}" cx="${X(i)}" cy="${Y(vals[i])}" r="9" fill="transparent" style="cursor:pointer"><title>${ymLabel(m)}: ${money0(vals[i])}</title></circle>`).join('');
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Andamento">${g}</svg>`;
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Andamento">${g}</svg>`;
 }
 function ringSVG(r, size = 44, o = {}) {
   const R = size / 2 - 5, C = 2 * Math.PI * R, len = Math.max(0, Math.min(1, r || 0)) * C;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" stroke="${o.track || 'var(--b-pale)'}" stroke-width="7"/><circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" stroke="${o.color || 'var(--b-mid)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${(C - len + .01).toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>${o.text ? `<text x="${size / 2}" y="${size / 2 + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${o.tcolor || '#FFFFFF'}">${o.text}</text>` : ''}</svg>`;
+  return `<svg class="ringsvg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" stroke="${o.track || 'var(--b-pale)'}" stroke-width="7"/><circle cx="${size / 2}" cy="${size / 2}" r="${R}" fill="none" stroke="${o.color || 'var(--b-mid)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${(C - len + .01).toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>${o.text ? `<text x="${size / 2}" y="${size / 2 + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${o.tcolor || '#FFFFFF'}">${o.text}</text>` : ''}</svg>`;
 }
 const bHead = (eyebrow, title, right = '') => `<div class="head bhead"><div class="bh-top"><div class="eyebrow">${eyebrow}</div><div class="head-actions">${right}</div></div><h1>${title}</h1></div>`;
 const bBig = (label, value, sub, side = '', cls = '') => `<div class="t big ${cls}"><div class="bl"><span class="lbl">${label}</span><b class="num">${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>${side}</div>`;
 const bKv = (label, value, sub = '', vcls = '', extra = '') => `<div class="t kv"><span class="lbl">${label}</span><b class="num ${vcls}">${value}</b>${extra}${sub ? `<small class="money">${sub}</small>` : ''}</div>`;
 const bRing = (r, value, label, color) => `<div class="t ring">${ringSVG(r, 46, { color })}<div><b class="num">${value}</b><small>${label}</small></div></div>`;
 const bWide = (label, inner, attrs = '') => `<div class="t wide" ${attrs}>${label ? `<span class="lbl">${label}</span>` : ''}${inner}</div>`;
-const bento = inner => `<section class="bento privacy">${inner}</section>`;
+const bento = (inner, cls = '') => `<section class="bento privacy ${cls}">${inner}</section>`;
+// tessera larga che su computer e iPad occupa mezza riga
+const half = html => html.replace('<div class="t wide"', '<div class="t wide" data-w="half"');
 const pbar = (r, cls = '') => `<div class="pb"><i class="${cls}" style="width:${Math.max(0, Math.min(100, (r || 0) * 100)).toFixed(1)}%"></i></div>`;
 // barra unica "dove vanno i soldi" + legenda
 function stackTile(label, byCat, withAmt = true, max = 8) {
@@ -1308,8 +1352,8 @@ VIEWS.panoramica = () => {
     ${bKv('Uscite', money0(yt.out), 'Risparmio ' + money0(yt.net), 'neg')}
     ${yb.bIds.length && yb.elapsed ? bRing(ratio, pctT(ratio), 'Budget a oggi', ratio > 1 ? 'var(--bar-over)' : 'var(--b-mid)') : bRing(0, '—', 'Nessun budget')}
     ${bKv(yb.isCur ? 'Fine anno' : 'Speso', yb.bIds.length ? money0(endV) : '—', yb.bIds.length ? 'Budget ' + money0(yb.yearB) : '', yb.bIds.length && endV > yb.yearB ? 'neg' : '')}
-    ${bWide('Spese dell\'anno', tot ? `<div style="display:flex;gap:14px;align-items:center">${donut}<div class="leg" style="flex:1;grid-template-columns:minmax(0,1fr)">${top.slice(0, 5).map(([id, v]) => `<span><i style="background:${esc(cat(id)?.color || '#C9CDD6')}"></i><em>${esc(cat(id)?.name || 'Senza categoria')}</em><b class="num">${pctT(v / tot)}</b></span>`).join('')}</div></div>` : `<small>Nessuna spesa nel ${y}.</small>`)}
-    ${over.length ? bWide('Oltre il budget', over.map(x => liRow(icBox(x.c.color, catIconSvg(x.c, 16)), esc(x.c.name), '', `<span class="num neg">+${money0(x.d)}</span>`)).join('')) : ''}
+    ${half(bWide('Spese dell\'anno', tot ? `<div style="display:flex;gap:14px;align-items:center">${donut}<div class="leg" style="flex:1;grid-template-columns:minmax(0,1fr)">${top.slice(0, 5).map(([id, v]) => `<span><i style="background:${esc(cat(id)?.color || '#C9CDD6')}"></i><em>${esc(cat(id)?.name || 'Senza categoria')}</em><b class="num">${pctT(v / tot)}</b></span>`).join('')}</div></div>` : `<small>Nessuna spesa nel ${y}.</small>`))}
+    ${over.length ? half(bWide('Oltre il budget', over.map(x => liRow(icBox(x.c.color, catIconSvg(x.c, 16)), esc(x.c.name), '', `<span class="num neg">+${money0(x.d)}</span>`)).join(''))) : ''}
   `)}`;
 };
 
@@ -1374,7 +1418,7 @@ VIEWS.proprieta = () => {
   const paidCap = ms ? ms.principal - ms.res : 0;
   const bar = ms ? `<div class="hero-bar"><div class="bar" style="height:8px"><i style="width:${Math.min(100, ms.pctRepaid * 100).toFixed(1)}%;background:var(--pos)"></i></div><div class="hero-bar-l"><span>Pagato ${money0(paidCap)}</span><span>Mutuo ${money0(ms.principal)}</span></div></div>` : '';
   const nMonths = new Set(outsAll.map(t => ymOf(t.date))).size;
-  const stackH = Object.keys(houseByCat).length ? stackTile('Costi della casa', houseByCat) : bWide('Costi della casa', `<small>Nessuna spesa per ${esc(pr.name)} nel ${year}. Quando registri un movimento, scegli “${esc(pr.name)}” nel campo Proprietà.</small>`);
+  const stackH = half(Object.keys(houseByCat).length ? stackTile('Costi della casa', houseByCat) : bWide('Costi della casa', `<small>Nessuna spesa per ${esc(pr.name)} nel ${year}. Quando registri un movimento, scegli “${esc(pr.name)}” nel campo Proprietà.</small>`));
   const valueT = !isRent && (value || +pr.purchasePrice) ? bWide('Valore', liRow('', value ? 'Stima ' + money0(value) : 'Stima non inserita', +pr.purchasePrice ? 'Acquisto ' + money0(+pr.purchasePrice) + (ms && value ? ' · tua quota ' + money0(value - ms.res) : '') : '', value && +pr.purchasePrice ? `<span class="num ${value >= +pr.purchasePrice ? 'pos' : 'neg'}">${value >= +pr.purchasePrice ? '+' : '−'}${money0(Math.abs(value - +pr.purchasePrice))}</span>` : '')) : '';
   const bentoP = bento(isRent
     ? `${bBig('Totale ' + year, money0(houseTot), rent.amount ? 'Canone ' + money0(+rent.amount) + '/mese' + (rent.end ? ' · scade ' + dShort(rent.end) : '') : '')}
@@ -1582,7 +1626,7 @@ VIEWS.movimenti = () => {
   ${bHead('Movimenti', S.ui.allMonths ? 'Tutti i mesi' : MESI[+S.ui.month.slice(5) - 1], eyeBtn() + monthNav('month') + '<button class="btn primary hide-m" data-act="new-tx">+ Movimento</button>')}
   <div class="srow"><label class="searchbox" for="f-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="f-q" type="search" placeholder="Cerca descrizione, categoria, importo…" value="${esc(S.ui.q)}" aria-label="Cerca"></label><button type="button" class="filt-btn" data-act="filt-toggle" aria-expanded="${!!S.ui.filtOpen}" aria-label="Altri filtri" title="Altri filtri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${S.ui.fAcc || S.ui.fCats.length || S.ui.fProp || S.ui.allMonths ? '<i class="fdot"></i>' : ''}</button></div>
   <div class="chipsrow" role="group" aria-label="Tipo">${[['', 'Tutti'], ['spesa', 'Spese'], ['entrata', 'Entrate'], ['giroconto', 'Giroconti'], ['investimento', 'PAC'], ['rettifica', 'Rettifiche'], ...(S.transactions.some(t => t.kind === 'accantonamento') ? [['accantonamento', 'Accantonamenti']] : [])].map(([v, l]) => `<button type="button" data-act="fkind" data-v="${v}" aria-pressed="${(S.ui.fKind || '') === v}">${l}</button>`).join('')}</div>
-  ${(() => { const l = txFilteredList(), inc = l.filter(isInc), out = l.filter(isOut); return bento(`${bKv('Entrate', '+' + money0(inc.reduce((a, t) => a + +t.amount, 0)), inc.length + (inc.length === 1 ? ' movimento' : ' movimenti'), 'pos')}${bKv('Uscite', '−' + money0(out.reduce((a, t) => a + myAmt(t), 0)), out.length + (out.length === 1 ? ' movimento' : ' movimenti'), 'neg')}`); })()}
+  ${(() => { const l = txFilteredList(), inc = l.filter(isInc), out = l.filter(isOut); return bento(`${bKv('Entrate', '+' + money0(inc.reduce((a, t) => a + +t.amount, 0)), inc.length + (inc.length === 1 ? ' movimento' : ' movimenti'), 'pos')}${bKv('Uscite', '−' + money0(out.reduce((a, t) => a + myAmt(t), 0)), out.length + (out.length === 1 ? ' movimento' : ' movimenti'), 'neg')}`, 'two'); })()}
   <div class="t wide morefilt" ${S.ui.filtOpen ? '' : 'hidden'}><span class="lbl">Altri filtri</span>
     <div class="filters">
       <div class="field"><label for="f-acc">Conto</label><select class="input" id="f-acc"><option value="">Tutti</option>${accOpts}</select></div>
@@ -1763,7 +1807,7 @@ function budgetBento(inP, inA, outP, outA, pacP, pacA) {
 // Gruppo del budget come tessera larga richiudibile
 function budgetGroupTile(key, title, total, rowsHTML) {
   const f = !!folded[key];
-  return `<div class="t wide"><div class="twh" data-act="fold-grp" data-k="${esc(key)}" aria-expanded="${!f}"><span class="lbl">${title}</span><span class="grp-r"><b class="num">${money0(total)}</b>${CHEV}</span></div>${f ? '' : rowsHTML}</div>`;
+  return `<div class="t wide" data-w="half"><div class="twh" data-act="fold-grp" data-k="${esc(key)}" aria-expanded="${!f}"><span class="lbl">${title}</span><span class="grp-r"><b class="num">${money0(total)}</b>${CHEV}</span></div>${f ? '' : rowsHTML}</div>`;
 }
 function budgetHero(inP, inA, outP, outA, pacP, pacA) {
   const savP = inP - outP - pacP, savA = inA - outA - pacA;
@@ -1892,8 +1936,8 @@ VIEWS.patrimonio = () => {
     ${bKv('Liquidità', money0(liquid), accs.length + (accs.length === 1 ? ' conto' : ' conti'), liquid < 0 ? 'neg' : '')}
     ${bRing(nw > 0 ? inv / nw : 0, money0(inv), `Investimenti · ${inv - cost >= 0 ? '+' : '−'}${money0(Math.abs(inv - cost))}`)}
     ${accs.map(accT).join('')}
-    ${bWide('Investimenti' + (pacMonthly() ? ' · PAC ' + money0(pacMonthly()) + '/mese' : ''), pacDueHTML() + (hs.length ? hs.map(h => { const v = holdingValue(h), c = holdingCost(h), pl = v - c; return liRow(icBox('#C8DCE6', catIconSvg({ icon: 'trend' }, 16)), esc(h.name), `${pacOn(h) ? 'PAC ' + money0(+h.pac.amount) + '/mese · ' : ''}${nf.format(+h.quantity || 0)} quote · ${money0(v)}`, `<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="num ${pl >= 0 ? 'pos' : 'neg'}">${pl >= 0 ? '+' : '−'}${pctT(c ? Math.abs(pl) / c : NaN)}</span><button type="button" class="btn small" data-act="hold-buy" data-id="${esc(h.id)}">+ Acquisto</button></span>`, `data-act="edit-hold" data-id="${esc(h.id)}" style="cursor:pointer"`); }).join('') : '<small>Nessun investimento.</small>'))}
-    ${rcvAll.length ? bWide('Soldi da ricevere · ' + money0(rcv), rcvAll.map(e => liRow('', esc(e.name), `Anticipati ${money0(e.adv)}${e.back ? ' · rimborsati ' + money0(e.back) : ''}`, `<span style="display:flex;gap:8px;align-items:center"><span class="num ${e.due < 0 ? 'neg' : ''}">${money0(Math.abs(e.due))}</span>${e.due > 0.005 ? `<button class="btn small primary" data-act="reimb" data-name="${esc(e.name)}" data-amt="${e.due.toFixed(2)}">Rimborso</button>` : ''}</span>`)).join('')) : ''}
+    ${half(bWide('Investimenti' + (pacMonthly() ? ' · PAC ' + money0(pacMonthly()) + '/mese' : ''), pacDueHTML() + (hs.length ? hs.map(h => { const v = holdingValue(h), c = holdingCost(h), pl = v - c; return liRow(icBox('#C8DCE6', catIconSvg({ icon: 'trend' }, 16)), esc(h.name), `${pacOn(h) ? 'PAC ' + money0(+h.pac.amount) + '/mese · ' : ''}${nf.format(+h.quantity || 0)} quote · ${money0(v)}`, `<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="num ${pl >= 0 ? 'pos' : 'neg'}">${pl >= 0 ? '+' : '−'}${pctT(c ? Math.abs(pl) / c : NaN)}</span><button type="button" class="btn small" data-act="hold-buy" data-id="${esc(h.id)}">+ Acquisto</button></span>`, `data-act="edit-hold" data-id="${esc(h.id)}" style="cursor:pointer"`); }).join('') : '<small>Nessun investimento.</small>')))}
+    ${rcvAll.length ? half(bWide('Soldi da ricevere · ' + money0(rcv), rcvAll.map(e => liRow('', esc(e.name), `Anticipati ${money0(e.adv)}${e.back ? ' · rimborsati ' + money0(e.back) : ''}`, `<span style="display:flex;gap:8px;align-items:center"><span class="num ${e.due < 0 ? 'neg' : ''}">${money0(Math.abs(e.due))}</span>${e.due > 0.005 ? `<button class="btn small primary" data-act="reimb" data-name="${esc(e.name)}" data-amt="${e.due.toFixed(2)}">Rimborso</button>` : ''}</span>`)).join(''))) : ''}
   `)}`;
 };
 
@@ -1944,8 +1988,8 @@ VIEWS.impostazioni = () => {
   return `
   ${bHead('Impostazioni', 'Bubudex')}
   <section class="bento">
-    ${bWide('Tema', `<div class="seg" role="group" aria-label="Tema">${[['light', 'Chiaro'], ['dark', 'Scuro'], ['auto', 'Automatico']].map(([v, l]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${curTheme() === v}">${l}</button>`).join('')}</div>`)}
-    ${bWide('Colori', `<div class="palpick" role="group" aria-label="Colori">${PALS.map(([k, n, c]) => `<button type="button" data-act="pal" data-v="${k}" aria-pressed="${curPal() === k}"><span class="sw3">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${n}</button>`).join('')}</div>`)}
+    ${half(bWide('Tema', `<div class="seg" role="group" aria-label="Tema">${[['light', 'Chiaro'], ['dark', 'Scuro'], ['auto', 'Automatico']].map(([v, l]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${curTheme() === v}">${l}</button>`).join('')}</div>`))}
+    ${half(bWide('Colori', `<div class="palpick" role="group" aria-label="Colori">${PALS.map(([k, n, c]) => `<button type="button" data-act="pal" data-v="${k}" aria-pressed="${curPal() === k}"><span class="sw3">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${n}</button>`).join('')}</div>`))}
     ${SECS.map(([k, n, sub, ic]) => `<div class="t set-t" data-act="set-open" data-v="${k}" role="button" tabindex="0"><i class="si">${navIcon(ic)}</i><div><b>${n}</b><br><small>${sub}</small></div></div>`).join('')}
     ${bWide('', liRow('', 'Versione ' + APP_VERSION, netDown ? (pendingWrites ? 'Offline · modifiche in attesa' : 'Offline') : pendingWrites ? 'Sincronizzazione in corso' : 'Sincronizzato', '<button class="btn small" data-act="check-update">Aggiorna</button>'))}
   </section>`;
