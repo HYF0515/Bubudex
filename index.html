@@ -492,7 +492,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 <script>
 (() => {
 "use strict";
-const APP_VERSION = '82';
+const APP_VERSION = '83';
 /* ---------- utilità ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2010,7 +2010,8 @@ function txForm(t, preset) {
       if (!form.querySelector('#people-list')) form.insertAdjacentHTML('beforeend', `<datalist id="people-list">${Object.values(receivables()).map(e => `<option value="${esc(e.name)}">`).join('')}</datalist>`);
       showField(form, 'byOther', v.kind === 'spesa' && !adv); showField(form, 'paidBy', other); showField(form, 'accountId', !other);
       const rt = v.kind === 'rettifica';
-      showField(form, 'dir', rt); showField(form, 'toAccountId', g || ac); showField(form, 'categoryId', !g && !rt); showField(form, 'propertyId', !g && !ac && !rt);
+      showField(form, 'dir', rt); showField(form, 'toAccountId', g || ac); const rbk = v.kind === 'entrata' && !!v.isReimb;
+      showField(form, 'categoryId', !g && !rt && !rbk); showField(form, 'propertyId', !g && !ac && !rt && !rbk);
       form.querySelector('[data-f="accountId"] label').textContent = g || ac ? 'Dal conto' : 'Conto';
       form.querySelector('[data-f="toAccountId"] label').textContent = ac ? 'Nel fondo' : 'Verso il conto';
       if (ac && ev && ev.target && ev.target.name === 'kind') {
@@ -2029,7 +2030,7 @@ function txForm(t, preset) {
     validate(v) {
       const a = parseNum(v.amount);
       if (!(a > 0)) return 'Inserisci un importo maggiore di zero.';
-      if ((v.kind === 'spesa' || v.kind === 'entrata') && !v.categoryId) return 'Scegli la categoria del movimento.';
+      if ((v.kind === 'spesa' || (v.kind === 'entrata' && !v.isReimb)) && !v.categoryId) return 'Scegli la categoria del movimento.';
       if (v.currency !== BASE && !(parseNum(v.rate) > 0)) return `Inserisci il cambio: quanti euro vale 1 ${v.currency}.`;
       if (!v.date) return 'Inserisci la data.';
       if ((v.kind === 'giroconto' || v.kind === 'accantonamento') && v.accountId === v.toAccountId) return v.kind === 'giroconto' ? 'Scegli due conti diversi per il giroconto.' : 'Scegli un fondo diverso dal conto di partenza.';
