@@ -554,6 +554,10 @@ details.morefilt[open]>summary{margin-bottom:10px}
 .palpick button{border:2px solid transparent;border-radius:14px;padding:6px;background:var(--surface-2);cursor:pointer;display:flex;flex-direction:column;gap:5px;font:inherit;font-size:.72rem;font-weight:700;color:var(--fg);text-align:left}
 .palpick button[aria-pressed="true"]{border-color:var(--b-deep)}
 .palpick .sw3{display:flex;height:22px;border-radius:9px;overflow:hidden}.palpick .sw3 i{flex:1}
+.srow{display:flex;gap:8px;align-items:stretch}.srow .searchbox{flex:1;min-width:0}
+.filt-btn{position:relative;flex:none;width:46px;border:0;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--b-deep);display:grid;place-items:center;cursor:pointer}
+.filt-btn[aria-expanded="true"]{background:var(--b-deep);color:var(--on-accent)}
+.filt-btn .fdot{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--neg)}
 .backlink{align-self:flex-start;border:0;background:none;color:var(--b-deep);font:inherit;font-weight:800;cursor:pointer;padding:0}
 /* riquadri e controlli in stile morbido */
 .panel{border:0;box-shadow:var(--shadow);border-radius:var(--r)}
@@ -1576,17 +1580,17 @@ VIEWS.movimenti = () => {
   const accOpts = activeAccounts().map(a => `<option value="${esc(a.id)}" ${S.ui.fAcc === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
   return `
   ${bHead('Movimenti', S.ui.allMonths ? 'Tutti i mesi' : MESI[+S.ui.month.slice(5) - 1], eyeBtn() + monthNav('month') + '<button class="btn primary hide-m" data-act="new-tx">+ Movimento</button>')}
-  <label class="searchbox" for="f-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="f-q" type="search" placeholder="Cerca descrizione, categoria, importo…" value="${esc(S.ui.q)}" aria-label="Cerca"></label>
+  <div class="srow"><label class="searchbox" for="f-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="f-q" type="search" placeholder="Cerca descrizione, categoria, importo…" value="${esc(S.ui.q)}" aria-label="Cerca"></label><button type="button" class="filt-btn" data-act="filt-toggle" aria-expanded="${!!S.ui.filtOpen}" aria-label="Altri filtri" title="Altri filtri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${S.ui.fAcc || S.ui.fCats.length || S.ui.fProp || S.ui.allMonths ? '<i class="fdot"></i>' : ''}</button></div>
   <div class="chipsrow" role="group" aria-label="Tipo">${[['', 'Tutti'], ['spesa', 'Spese'], ['entrata', 'Entrate'], ['giroconto', 'Giroconti'], ['investimento', 'PAC'], ['rettifica', 'Rettifiche'], ...(S.transactions.some(t => t.kind === 'accantonamento') ? [['accantonamento', 'Accantonamenti']] : [])].map(([v, l]) => `<button type="button" data-act="fkind" data-v="${v}" aria-pressed="${(S.ui.fKind || '') === v}">${l}</button>`).join('')}</div>
   ${(() => { const l = txFilteredList(), inc = l.filter(isInc), out = l.filter(isOut); return bento(`${bKv('Entrate', '+' + money0(inc.reduce((a, t) => a + +t.amount, 0)), inc.length + (inc.length === 1 ? ' movimento' : ' movimenti'), 'pos')}${bKv('Uscite', '−' + money0(out.reduce((a, t) => a + myAmt(t), 0)), out.length + (out.length === 1 ? ' movimento' : ' movimenti'), 'neg')}`); })()}
-  <details class="t wide morefilt" ${S.ui.fAcc || S.ui.fCats.length || S.ui.fProp || S.ui.allMonths ? 'open' : ''}><summary>Altri filtri</summary>
+  <div class="t wide morefilt" ${S.ui.filtOpen ? '' : 'hidden'}><span class="lbl">Altri filtri</span>
     <div class="filters">
       <div class="field"><label for="f-acc">Conto</label><select class="input" id="f-acc"><option value="">Tutti</option>${accOpts}</select></div>
       <div id="f-cat-wrap">${fCatPicker()}</div>
       ${S.properties.length ? `<div class="field"><label for="f-prop">Proprietà</label><select class="input" id="f-prop"><option value="">Tutte</option><option value="-" ${S.ui.fProp === '-' ? 'selected' : ''}>Nessuna proprietà</option>${propsSorted().map(p => `<option value="${esc(p.id)}" ${S.ui.fProp === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>` : ''}
     </div>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="f-all" ${S.ui.allMonths ? 'checked' : ''}> Cerca in tutti i mesi</label>
-  </details>
+  </div>
   <section class="panel privacy" id="txlist">${txListFiltered()}</section>
   <div class="bulk-bar" id="bulk-bar" hidden></div>`;
 };
@@ -1882,6 +1886,7 @@ VIEWS.patrimonio = () => {
   };
   return `
   ${bHead('Patrimonio', `<span class="num">${money0(nw)}</span>`, eyeBtn())}
+  <div class="prop-actions"><button class="btn small" data-act="new-acc">+ Conto</button><button class="btn small primary" data-act="new-hold">+ Investimento</button></div>
   ${bento(`
     ${bBig('Ultimi 12 mesi', (d12 >= 0 ? '+' : '−') + money0(Math.abs(d12)), 'Tocca un mese per il dettaglio', sparkSVG(pts.map(p => p.nw), 118, 46, pts.map(p => p.m)))}
     ${bKv('Liquidità', money0(liquid), accs.length + (accs.length === 1 ? ' conto' : ' conti'), liquid < 0 ? 'neg' : '')}
@@ -1889,8 +1894,7 @@ VIEWS.patrimonio = () => {
     ${accs.map(accT).join('')}
     ${bWide('Investimenti' + (pacMonthly() ? ' · PAC ' + money0(pacMonthly()) + '/mese' : ''), pacDueHTML() + (hs.length ? hs.map(h => { const v = holdingValue(h), c = holdingCost(h), pl = v - c; return liRow(icBox('#C8DCE6', catIconSvg({ icon: 'trend' }, 16)), esc(h.name), `${pacOn(h) ? 'PAC ' + money0(+h.pac.amount) + '/mese · ' : ''}${nf.format(+h.quantity || 0)} quote · ${money0(v)}`, `<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="num ${pl >= 0 ? 'pos' : 'neg'}">${pl >= 0 ? '+' : '−'}${pctT(c ? Math.abs(pl) / c : NaN)}</span><button type="button" class="btn small" data-act="hold-buy" data-id="${esc(h.id)}">+ Acquisto</button></span>`, `data-act="edit-hold" data-id="${esc(h.id)}" style="cursor:pointer"`); }).join('') : '<small>Nessun investimento.</small>'))}
     ${rcvAll.length ? bWide('Soldi da ricevere · ' + money0(rcv), rcvAll.map(e => liRow('', esc(e.name), `Anticipati ${money0(e.adv)}${e.back ? ' · rimborsati ' + money0(e.back) : ''}`, `<span style="display:flex;gap:8px;align-items:center"><span class="num ${e.due < 0 ? 'neg' : ''}">${money0(Math.abs(e.due))}</span>${e.due > 0.005 ? `<button class="btn small primary" data-act="reimb" data-name="${esc(e.name)}" data-amt="${e.due.toFixed(2)}">Rimborso</button>` : ''}</span>`)).join('')) : ''}
-  `)}
-  <div class="prop-actions"><button class="btn small" data-act="new-acc">+ Conto</button><button class="btn small primary" data-act="new-hold">+ Investimento</button></div>`;
+  `)}`;
 };
 
 VIEWS.obiettivi = () => {
@@ -1901,6 +1905,7 @@ VIEWS.obiettivi = () => {
   const monthlyIn = rec.filter(r => r.active !== false && r.kind === 'entrata').reduce((s, r) => s + (+r.amount) * (FREQ_M[r.frequency] || 1), 0);
   return `
   ${bHead('Obiettivi', 'Pianificazione', eyeBtn())}
+  <div class="prop-actions"><button class="btn small" data-act="new-rec">+ Ricorrenza</button><button class="btn small primary" data-act="new-goal">+ Obiettivo</button></div>
   ${(() => { const sv = goals.reduce((x, g) => x + (+g.saved || 0), 0), tg = goals.reduce((x, g) => x + (+g.target || 0), 0);
     const gT = g => { const t = +g.target || 0, sa = +g.saved || 0, r = t ? sa / t : 0, rem = Math.max(0, t - sa); let need = g.deadline ? 'Entro ' + dShort(g.deadline) : 'Senza scadenza';
       if (g.deadline && rem > 0) { const mo = Math.max(1, Math.round(daysBetween(today, g.deadline) / 30.44)); need = g.deadline < today ? 'Scadenza superata' : money0(rem / mo) + ' al mese per ' + mo + (mo === 1 ? ' mese' : ' mesi'); } else if (rem <= 0) need = 'Raggiunto';
@@ -1910,7 +1915,6 @@ VIEWS.obiettivi = () => {
       ${bKv('Uscite fisse', money0(monthlyOut), 'Al mese', 'neg')}${bKv('Entrate fisse', money0(monthlyIn), 'Al mese', 'pos')}
       ${goals.map(gT).join('')}
       ${bWide('Ricorrenze', recL || '<small>Aggiungi abbonamenti, affitto, stipendio e altre voci che si ripetono.</small>')}`); })()}
-  <div class="prop-actions"><button class="btn small" data-act="new-rec">+ Ricorrenza</button><button class="btn small primary" data-act="new-goal">+ Obiettivo</button></div>
   <section class="panel" hidden><div class="panel-h"><h2>Obiettivi di risparmio</h2></div>
     ${goals.length ? `<div class="goals">${goals.map(g => {
       const t = +g.target || 0, s = +g.saved || 0, r = t ? s / t : 0, rem = Math.max(0, t - s);
@@ -2813,6 +2817,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'pal') { try { localStorage.setItem('bubudex.pal', t.dataset.v); } catch (e) {} applyTheme(); render(); return; }
+  if (a === 'filt-toggle') { S.ui.filtOpen = !S.ui.filtOpen; render(); return; }
   if (a === 'set-open') { S.ui.setSec = t.dataset.v || ''; window.scrollTo(0, 0); render(); return; }
   if (a === 'fkind') { S.ui.fKind = t.dataset.v; const ok = new Set(fCatChoices().flatMap(([, cs]) => cs.map(c => c.id))); S.ui.fCats = S.ui.fCats.filter(id => ok.has(id)); render(); return; }
   if (a === 'theme') { try { localStorage.setItem('bubudex.theme', t.dataset.v); } catch (e) {} applyTheme(); render(); return; }
