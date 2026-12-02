@@ -608,6 +608,12 @@ svg.spark .dot2{display:none}
   .nav a[aria-current="page"]{background:linear-gradient(160deg,var(--b-h1),var(--b-h2));color:#FFFFFF}
   .brand b{font-weight:800;letter-spacing:-.02em}
   .fab{display:none}
+  /* pulsanti in alto: stessa altezza su tutte le pagine */
+  .bhead .head-actions{align-items:center;flex-wrap:nowrap}
+  .bhead .head-actions .btn{min-height:0!important;height:36px;padding:0 15px;display:inline-flex;align-items:center;font-size:.86rem;line-height:1;white-space:nowrap}
+  .bhead .head-actions .month-nav{height:36px}
+  .bhead .head-actions .month-nav .icon-btn{height:34px;width:32px}
+  .bhead .head-actions .eye-btn{height:36px;width:36px}
 }
 /* iPad in verticale e computer piccoli: barra laterale stretta */
 @media (min-width:761px) and (max-width:1100px){
