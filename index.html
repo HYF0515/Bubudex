@@ -598,7 +598,7 @@ section.panel.foldable>.panel-h h2,.panel-h h2{font-weight:800;font-size:1rem}
 <script>
 (() => {
 "use strict";
-const APP_VERSION = '84';
+const APP_VERSION = '85';
 /* ---------- utilità ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2392,12 +2392,16 @@ function pacBuyForm(h, tx, pac) {
     title: (pac ? 'Acquisto PAC · ' : 'Acquisto · ') + name,
     fields: [
       [{ id: 'date', label: 'Data', type: 'date', value: tx?.date || (pac && h?.pac?.nextDate) || todayISO(), required: true }, { id: 'amount', label: 'Importo investito (€)', num: true, value: tx?.amount ?? (pac ? h?.pac?.amount : '') ?? '', required: true }],
-      [{ id: 'price', label: 'Prezzo per quota (€)', num: true, value: tx?.price ?? h?.price ?? '', required: true, hint: 'Il prezzo a cui è stato eseguito l\'acquisto' }, { id: 'fee', label: 'Commissioni (€)', num: true, value: tx?.fee ?? '', placeholder: '0' }],
+      [{ id: 'price', label: 'Prezzo per quota (€)', num: true, value: tx?.price ?? h?.price ?? '' }, { id: 'qty', label: 'Numero di quote', num: true, value: tx?.quantity ?? '', placeholder: 'Calcolato dal prezzo' }],
+      { id: 'fee', label: 'Commissioni (€)', num: true, value: tx?.fee ?? '', placeholder: '0' },
       { id: 'accountId', label: 'Conto titoli', type: 'select', value: tx?.accountId || h?.accountId || '', options: accOptions() }
     ],
-    validate(v) { if (!(parseNum(v.amount) > 0)) return 'Inserisci l\'importo investito.'; if (!(parseNum(v.price) > 0)) return 'Inserisci il prezzo per quota.'; if ((parseNum(v.fee) || 0) >= parseNum(v.amount)) return 'Le commissioni superano l\'importo.'; if (!v.accountId) return 'Scegli il conto titoli.'; },
+    validate(v) { if (!(parseNum(v.amount) > 0)) return 'Inserisci l\'importo investito.'; if (v.qty && !(parseNum(v.qty) > 0)) return 'Il numero di quote non è valido.'; if (!(parseNum(v.price) > 0) && !(parseNum(v.qty) > 0)) return 'Inserisci il prezzo per quota oppure il numero di quote.'; if ((parseNum(v.fee) || 0) >= parseNum(v.amount)) return 'Le commissioni superano l\'importo.'; if (!v.accountId) return 'Scegli il conto titoli.'; },
     async onSubmit(v) {
-      const amount = parseNum(v.amount), price = parseNum(v.price), fee = parseNum(v.fee) || 0, q = Math.round((amount - fee) / price * 1e6) / 1e6;
+      // quote: quelle scritte (come nella conferma del broker) oppure calcolate dal prezzo; senza prezzo lo calcolo dalle quote
+      const amount = parseNum(v.amount), fee = parseNum(v.fee) || 0, qIn = parseNum(v.qty) > 0 ? parseNum(v.qty) : 0;
+      const price = parseNum(v.price) > 0 ? parseNum(v.price) : Math.round((amount - fee) / qIn * 1e4) / 1e4;
+      const q = qIn ? Math.round(qIn * 1e6) / 1e6 : Math.round((amount - fee) / price * 1e6) / 1e6;
       if (h) {
         let hd = strip(h);
         if (tx) hd = { ...hd, ...pacApply(hd, +tx.quantity || 0, +tx.amount || 0, -1) };
